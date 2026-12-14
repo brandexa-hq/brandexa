@@ -1,8 +1,14 @@
 # Changelog
 
-Changes to this documentation repository. This repository's versions are separate from the MCP server's version, which is listed in [server.json](server.json) and the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.brandexa).
+Changes to this documentation repository. This repository's versions are separate from the MCP server's version, which is listed in [server.json](server.json) and the [official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/com.brandexa%2Fmcp/versions/latest).
 
 ## Unreleased
+
+### Changed
+
+- `server.json` synced with the official registry record for `com.brandexa/mcp` 1.5.4 (published 14 December 2026). Only the version changed. The tool reference was checked against server 1.5.4; no tool changed.
+- README links straight to the Brandexa registry record, and explains which benchmark actions come from the server and which come from your assistant.
+- A scheduled live check compares `server.json` with the registry and runs a small MCP smoke test.
 
 ### Added
 

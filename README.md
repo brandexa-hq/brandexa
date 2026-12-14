@@ -12,6 +12,20 @@ Look up company profiles, owners and brand families, logos, color palettes, stoc
 
 ## Quickstart
 
+Resolve company domains to structured brand profiles, then pull ownership, competitors, logos and colors into GitHub Copilot or any MCP client.
+
+[![Install in VS Code](https://img.shields.io/badge/VS_Code-Install_Brandexa_MCP-0098FF?logo=visualstudiocode&logoColor=white)](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522brandexa%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.brandexa.com%252Fmcp%2522%257D)
+
+The button opens VS Code and shows the server entry for you to review before you choose **Install**. Then, in Copilot Chat in **Agent** mode, ask:
+
+> Use Brandexa to find the public profile for nike.com. Return the Brandexa profile link, the company's official domain, and any requested fields the catalog marks unavailable.
+
+What we got on 14 December 2026 (VS Code 1.150.0, GitHub Copilot Chat 0.78.0, macOS 26.5.2, fresh VS Code profile): VS Code discovered 12 tools, Copilot called **Get brand profile** (`get_brand`) once, and returned the Brandexa card for [NIKE](https://www.brandexa.com/nike): Consumer goods, United States, founded 1964, categories Athletic shoes and Footwear, color `#000000`, listing XNYS: NKE. Catalog values change as profiles are updated. Full test details are in [compatibility](docs/compatibility.md).
+
+To enrich a list instead, ask: "Resolve these to Brandexa brands: nike.com, $LULU, tesla.com, Instagram." That uses `resolve_brands`, which takes mixed domains, names and tickers in one call.
+
+### Connection details
+
 Brandexa is a hosted remote MCP server. You don't install anything, and public access needs no Brandexa account or API key. [Usage limits](docs/usage-limits.md) apply.
 
 | | |
@@ -36,7 +50,7 @@ Check the connection with `claude mcp list`, or `/mcp` inside Claude Code. [Clau
 
 ### VS Code and GitHub Copilot
 
-Run **MCP: Open User Configuration** from the Command Palette and add this entry to the existing `servers` object. Keep your other servers.
+Use the [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522brandexa%2522%252C%2522type%2522%253A%2522http%2522%252C%2522url%2522%253A%2522https%253A%252F%252Fmcp.brandexa.com%252Fmcp%2522%257D) button above, or set it up by hand: run **MCP: Open User Configuration** from the Command Palette and add this entry to the existing `servers` object. Keep your other servers.
 
 ```json
 {
@@ -65,9 +79,9 @@ Add a remote MCP server with the URL above and no authentication, where your cli
 
 ### Your first question
 
-> Use Brandexa to find the public profile for nike.com. Include the profile link and tell me which fields are unavailable.
+> Use Brandexa to find the public profile for nike.com. Return the Brandexa profile link, the company's official domain, and any requested fields the catalog marks unavailable.
 
-Check that your assistant actually calls a Brandexa tool. Every brand in a result links to its profile on brandexa.com.
+Check that your assistant actually calls a Brandexa tool (in the Quickstart test above, Copilot called `get_brand`). Every brand in a result links to its profile on brandexa.com.
 
 ## What you can ask
 

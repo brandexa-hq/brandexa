@@ -1,6 +1,6 @@
 # Tool reference
 
-This reference lists the tools of the public Brandexa MCP server at `https://mcp.brandexa.com/mcp`, taken from the server's live `tools/list` response for **server version 1.5.3** (checked 13 December 2026). Your client's tool list is always the current source; if this page and the server disagree, trust the server and [open an issue](https://github.com/brandexa-hq/brandexa/issues/new/choose).
+This reference lists the tools of the public Brandexa MCP server at `https://mcp.brandexa.com/mcp`, taken from the server's live `tools/list` response for **server version 1.5.4** (checked 14 December 2026). Your client's tool list is always the current source; if this page and the server disagree, trust the server and [open an issue](https://github.com/brandexa-hq/brandexa/issues/new/choose).
 
 All tools are read-only (`readOnlyHint: true`, `destructiveHint: false`) and return only published brand profiles.
 

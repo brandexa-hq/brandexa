@@ -8,7 +8,7 @@ Discover, compare and understand brands directly within your AI assistant. Brand
 
 Look up company profiles, owners and brand families, logos, color palettes, stock listings, industry classifications and competitors, and benchmark a brand against its peers, without collecting the information by hand from many websites.
 
-[Connect Brandexa](https://mcp.brandexa.com/) · [Developer docs](https://www.brandexa.com/developers/docs) · [Explore brands](https://www.brandexa.com/) · [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers?search=com.brandexa)
+[Connect Brandexa](https://mcp.brandexa.com/) · [Developer docs](https://www.brandexa.com/developers/docs) · [Explore brands](https://www.brandexa.com/) · [Official MCP Registry record](https://registry.modelcontextprotocol.io/v0.1/servers/com.brandexa%2Fmcp/versions/latest)
 
 ## Quickstart
 
@@ -123,7 +123,7 @@ The [brandexa-hq/skills](https://github.com/brandexa-hq/skills) repository has a
 
 ## Access, privacy and responsible use
 
-The public MCP server gives read-only access to published brand profiles. It can't see or change private workspaces, make purchases or edit brand records. A lookup doesn't run a new brand assessment. Missing fields mean the catalog has no published value, not that the brand lacks it. Your assistant writes any recommendations from the returned data; treat those separately from the recorded facts.
+The public MCP server gives read-only access to published brand profiles. It can't see or change private workspaces, make purchases or edit brand records. A lookup doesn't run a new brand assessment. Missing fields mean the catalog has no published value, not that the brand lacks it. The benchmark tool returns `recommended_actions`: each is a catalog field the brand has no published value for, mapped to a Brandexa practice where one applies. Anything else your assistant suggests is its own commentary on the returned data; treat it separately from the recorded facts and from the server's actions.
 
 Brand names, logos and marks belong to their owners. Access to an asset doesn't grant unrestricted reuse rights. Don't send sensitive information or confidential documents to the public server.
 

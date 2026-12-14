@@ -1,0 +1,27 @@
+name: Live check
+
+# Compares server.json with the official MCP Registry and runs a small smoke
+# test against the public MCP server. Weekly, so it adds little load.
+on:
+  schedule:
+    - cron: "17 14 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+jobs:
+  live-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Run live checks
+        run: python3 .github/scripts/live_check.py

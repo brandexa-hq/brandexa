@@ -12,7 +12,7 @@ A custom connection that you add yourself is different from a listing in a clien
 |---|---|---|---|---|---|
 | Claude (web, connector directory) | — | Connector directory or custom connector | Tested | December 2026 | Listed in Claude's connector directory. Org admins may need to approve custom connectors |
 | Claude Code | 2.1.285 | `claude mcp add --transport http` | Tested (connection) | 13 Dec 2026 | `claude mcp list` reports Connected; all tools verified over MCP on the same date |
-| VS Code / GitHub Copilot | — | `servers` entry with `"type": "http"` | Untested | — | Copilot policy in your organization may need to allow MCP |
+| VS Code / GitHub Copilot | VS Code 1.150.0, Copilot Chat 0.78.0 (macOS 26.5.2) | Install in VS Code button (`vscode:mcp/install`), which writes a `servers` entry with `"type": "http"` | Tested | 14 Dec 2026 | Fresh VS Code profile, Copilot Free sign-in, Agent mode. 12 tools discovered; the nike.com prompt called `get_brand` once and showed the Brandexa brand card. Copilot policy in your organization may need to allow MCP |
 | Codex CLI | — | `codex mcp add --url` | Untested | — | |
 | ChatGPT (custom MCP server) | — | Plugins → Add custom MCP server | Untested | — | Depends on plan and workspace settings. Not an OpenAI directory listing |
 | Cursor | — | `mcpServers` entry with `url` | Untested | — | |

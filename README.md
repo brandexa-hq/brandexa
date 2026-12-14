@@ -135,6 +135,12 @@ Brandexa also has a REST API for bringing your own workspace data into your appl
 
 The [brandexa-hq/skills](https://github.com/brandexa-hq/skills) repository has agent skills for Claude Code, Cursor, Codex and other coding agents.
 
+## Try it on Glama
+
+Brandexa is listed as a [Glama connector](https://glama.ai/mcp/connectors/com.brandexa/mcp). There you can browse its tools, check its tool quality score and endpoint health, and try the server in [MCP Inspector](https://glama.ai/mcp/inspector) before you add it to your own client.
+
+[![Brandexa MCP connector](https://glama.ai/mcp/connectors/com.brandexa/mcp/badges/score.svg)](https://glama.ai/mcp/connectors/com.brandexa/mcp)
+
 ## Access, privacy and responsible use
 
 The public MCP server gives read-only access to published brand profiles. It can't see or change private workspaces, make purchases or edit brand records. A lookup doesn't run a new brand assessment. Missing fields mean the catalog has no published value, not that the brand lacks it. The benchmark tool returns `recommended_actions`: each is a catalog field the brand has no published value for, mapped to a Brandexa practice where one applies. Anything else your assistant suggests is its own commentary on the returned data; treat it separately from the recorded facts and from the server's actions.

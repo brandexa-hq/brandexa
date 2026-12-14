@@ -1,0 +1,27 @@
+name: Feature or data request
+description: Brand data, a tool or a client guide you'd find useful.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: use_case
+    attributes:
+      label: Your use case
+      description: What are you building or trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: request
+    attributes:
+      label: What you'd like
+      description: The data, tool, field or guide you're missing.
+    validations:
+      required: true
+  - type: textarea
+    id: benefit
+    attributes:
+      label: How it would help
+  - type: textarea
+    id: prompt
+    attributes:
+      label: Example prompt
+      description: A question you'd like your assistant to be able to answer.

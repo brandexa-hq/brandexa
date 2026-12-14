@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "brandexa": {
+      "type": "http",
+      "url": "https://mcp.brandexa.com/mcp"
+    }
+  }
+}

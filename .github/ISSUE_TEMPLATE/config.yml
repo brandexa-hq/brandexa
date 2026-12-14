@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Private support
+    url: https://www.brandexa.com/company/contact
+    about: Account, billing or anything you don't want to post publicly.
+  - name: Report a security issue
+    url: https://github.com/brandexa-hq/brandexa/security/advisories/new
+    about: Report vulnerabilities privately. Don't open a public issue.
+  - name: Set up Brandexa MCP
+    url: https://mcp.brandexa.com/
+    about: Setup guides for each client.

@@ -1,6 +1,6 @@
 # Tool reference
 
-This reference lists the tools of the public Brandexa MCP server, taken from the server's live `tools/list` response for **server version 2.0.1** (checked 21 December 2026). Your client's tool list is always the current source; if this page and the server disagree, trust the server and [open an issue](https://github.com/brandexa-hq/brandexa/issues/new/choose).
+This reference lists the tools of the public Brandexa MCP server, taken from the server's live `tools/list` response for **server version 2.0.2** (checked 21 December 2026). Your client's tool list is always the current source; if this page and the server disagree, trust the server and [open an issue](https://github.com/brandexa-hq/brandexa/issues/new/choose).
 
 The server has two addresses with the same thirteen tools:
 

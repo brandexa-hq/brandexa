@@ -1,9 +1,9 @@
 {
 	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
 	"name": "com.brandexa/mcp",
-	"title": "Brandexa — Brand Data & Intelligence",
+	"title": "Brandexa: Brand Data & Intelligence",
 	"description": "Brand data for AI assistants: profiles, owners, competitors, positioning, logos, colors and tickers.",
-	"version": "2.0.1",
+	"version": "2.0.2",
 	"websiteUrl": "https://mcp.brandexa.com/",
 	"repository": {
 		"url": "https://github.com/brandexa-hq/brandexa",

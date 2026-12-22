@@ -1,59 +1,58 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "com.brandexa/mcp",
-  "description": "Brand data for AI assistants: profiles, logos, colors, owners, competitors, tickers and benchmarks.",
-  "title": "Brandexa — Brand Data & Intelligence",
-  "version": "1.5.4",
-  "websiteUrl": "https://mcp.brandexa.com/",
-  "icons": [
-    {
-      "src": "https://www.brandexa.com/ui/logos/b-square-navy.png",
-      "mimeType": "image/png",
-      "sizes": [
-        "1024x1024"
-      ]
-    },
-    {
-      "src": "https://www.brandexa.com/ui/logos/b-square-favicon.svg",
-      "mimeType": "image/svg+xml",
-      "sizes": [
-        "any"
-      ]
-    }
-  ],
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://mcp.brandexa.com/mcp"
-    }
-  ],
-  "_meta": {
-    "io.modelcontextprotocol.registry/publisher-provided": {
-      "com.brandexa": {
-        "access": "read-only",
-        "authentication": "none",
-        "categories": [
-          "Marketing",
-          "Competitive intelligence",
-          "Market research",
-          "Brand management"
-        ],
-        "category": "Brand data and intelligence",
-        "documentation": "https://www.brandexa.com/developers/mcp",
-        "keywords": [
-          "brand data",
-          "brand profiles",
-          "brand database",
-          "brand logos",
-          "brand colors",
-          "brand ownership",
-          "competitors",
-          "competitor benchmarking",
-          "stock tickers",
-          "company brands"
-        ],
-        "pricing": "free within published usage limits"
-      }
-    }
-  }
+	"$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+	"name": "com.brandexa/mcp",
+	"title": "Brandexa — Brand Data & Intelligence",
+	"description": "Brand data for AI assistants: profiles, owners, competitors, positioning, logos, colors and tickers.",
+	"version": "2.0.1",
+	"websiteUrl": "https://mcp.brandexa.com/",
+	"repository": {
+		"url": "https://github.com/brandexa-hq/brandexa",
+		"source": "github"
+	},
+	"icons": [
+		{
+			"src": "https://www.brandexa.com/ui/logos/b-square-navy.png",
+			"mimeType": "image/png",
+			"sizes": ["1024x1024"]
+		},
+		{
+			"src": "https://www.brandexa.com/ui/logos/b-square-favicon.svg",
+			"mimeType": "image/svg+xml",
+			"sizes": ["any"]
+		}
+	],
+	"remotes": [
+		{
+			"type": "streamable-http",
+			"url": "https://mcp.brandexa.com/mcp"
+		}
+	],
+	"_meta": {
+		"io.modelcontextprotocol.registry/publisher-provided": {
+			"com.brandexa": {
+				"category": "Brand data and intelligence",
+				"categories": ["Marketing", "Competitive intelligence", "Market research", "Brand management"],
+				"keywords": [
+					"brand data",
+					"brand profiles",
+					"brand database",
+					"brand logos",
+					"brand colors",
+					"brand ownership",
+					"competitors",
+					"competitor benchmarking",
+					"brand comparison",
+					"color palettes",
+					"stock tickers",
+					"company brands",
+					"brand positioning",
+					"brand products"
+				],
+				"access": "read-only",
+				"authentication": "none",
+				"pricing": "free within published usage limits",
+				"documentation": "https://www.brandexa.com/developers/mcp"
+			}
+		}
+	}
 }

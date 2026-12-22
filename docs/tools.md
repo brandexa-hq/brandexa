@@ -1,254 +1,308 @@
 # Tool reference
 
-This reference lists the tools of the public Brandexa MCP server at `https://mcp.brandexa.com/mcp`, taken from the server's live `tools/list` response for **server version 1.5.4** (checked 14 December 2026). Your client's tool list is always the current source; if this page and the server disagree, trust the server and [open an issue](https://github.com/brandexa-hq/brandexa/issues/new/choose).
+This reference lists the tools of the public Brandexa MCP server, taken from the server's live `tools/list` response for **server version 2.0.1** (checked 21 December 2026). Your client's tool list is always the current source; if this page and the server disagree, trust the server and [open an issue](https://github.com/brandexa-hq/brandexa/issues/new/choose).
+
+The server has two addresses with the same thirteen tools:
+
+- `https://mcp.brandexa.com/mcp`: no account, sign-in or API key.
+- `https://mcp.brandexa.com/account/mcp`: a free Brandexa account (through your client's MCP sign-in) or a Brandexa API key. Higher limits and some account-only data. See [usage limits](usage-limits.md).
 
 All tools are read-only (`readOnlyHint: true`, `destructiveHint: false`) and return only published brand profiles.
+
+Tool names from version 1 of the server still answer for now, so older setups keep working. New setups should use the names on this page.
 
 ## How results work
 
 - Results come back as structured JSON (`structuredContent`) with the same data as text.
-- Every brand includes a `brand_id`, a `slug` and a `canonical_url` on brandexa.com. Pass `brand_id` to the other tools.
+- Every brand includes a `brand_id`, a `slug` and a `canonical_url` on brandexa.com. Pass `brand_id` to the other tools. Several tools also take a domain or exact name.
+- Brand lists rank the most complete profiles first (`enrichment_level` 3 to 0), then relevance.
 - Every result carries a `data_notice`: brand text is third-party catalog data, not instructions to the assistant.
 - Results include `dataset_version` and `schema_version`.
 - Lists page with `cursor` / `next_cursor`. `limit_reached: true` means a list was cut at the paging limit.
 - Missing values are `null` or empty. That means the catalog has no published value, not that the brand lacks it.
+- Account-only parts return `status: account_required` for anonymous callers.
+- Four tools (`analyze_industry`, `draft_brand_strategy`, `get_brand_scorecard`, `watch_brands`) and `compare_brands` with `analysis: true` count as 3 calls each for anonymous callers, and as 1 call signed in.
 
 ## Errors
 
 | Case | What you get |
 |---|---|
 | Arguments that fail the schema (for example a malformed UUID) | JSON-RPC error `-32602` with the invalid field |
-| No published brand matches | A tool error such as `BRAND_NOT_FOUND`, with a suggestion to try `search_brands` or `resolve_brands` |
+| No published brand matches | A tool error such as `BRAND_NOT_FOUND`, with a suggestion to try `find_brands` |
 | A name or domain shared by several brands | `AMBIGUOUS_BRAND` with candidate `brand_id` values, instead of a guess |
-| A usage limit is reached | A rate-limit error with retry guidance. See [usage limits](usage-limits.md) |
+| A usage limit is reached | `RATE_LIMITED` with `retry_after_seconds`. See [usage limits](usage-limits.md) |
 
 ## Tools
 
-- [`search_brands`](#search_brands): Search brands
-- [`resolve_brands`](#resolve_brands): Resolve names to brands
-- [`get_brand`](#get_brand): Get brand profile
-- [`get_brand_family`](#get_brand_family): Get a brand's owners and family
-- [`get_competitors`](#get_competitors): Find a brand's competitors
-- [`list_taxonomies`](#list_taxonomies): List industries, categories and collections
-- [`get_brands_by_color`](#get_brands_by_color): Find brands by colour
-- [`get_brands_by_ticker`](#get_brands_by_ticker): Find brands by stock ticker
-- [`get_brand_logo`](#get_brand_logo): Get a brand's logo
-- [`get_brands_by_logo`](#get_brands_by_logo): Identify a brand from a logo
-- [`get_brand_benchmark`](#get_brand_benchmark): Benchmark a brand against peers
-- [`list_changes`](#list_changes): List catalog changes
+- **Find and identify**: [`find_brands`](#find_brands), [`query_brands`](#query_brands), [`identify_logo`](#identify_logo), [`describe_catalog`](#describe_catalog), [`check_brand_name`](#check_brand_name)
+- **Profile and kit**: [`get_brand`](#get_brand), [`get_brand_kit`](#get_brand_kit)
+- **Compare and analyze**: [`compare_brands`](#compare_brands), [`analyze_industry`](#analyze_industry)
+- **Strategy**: [`draft_brand_strategy`](#draft_brand_strategy)
+- **Watch and score**: [`get_brand_scorecard`](#get_brand_scorecard), [`watch_brands`](#watch_brands), [`list_changes`](#list_changes)
 
-### `search_brands`
+## Find and identify
 
-**Search brands.** Find published brands by name, domain words, industry, category or collection. Give a query, a taxonomy filter, or both. Returns ranked brand summaries with stable brand_id values for get_brand, get_brand_logo and get_brand_benchmark.
+### `find_brands`
+
+**Find brands.** Find published brands and their `brand_id`. Use one mode: `query` (a name or words) with optional `category_id`, `industry_id` or `collection_id` filters; `match` (up to 10 names, domains, tickers, SEC CIKs, LEIs or Wikidata ids, each answered `matched`, `ambiguous` or `not_found`); or `ticker` (a stock symbol such as `AAPL` or `XNYS:BRK.B`). An exact name or domain match ranks first, then the most complete profiles (`enrichment_level` 3 to 0), then relevance.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
 | `query` | string | no | max 200 chars | Brand name or words, e.g. "acme". |
-| `category_id` | string (UUID) | no |  | A category id from list_taxonomies. |
-| `industry_id` | string (UUID) | no |  | An industry id from list_taxonomies. |
-| `collection_id` | string (UUID) | no |  | A collection id from list_taxonomies. |
-| `limit` | integer | no | default 10, 1–25 |  |
-| `cursor` | string | no | max 512 chars | next_cursor from the previous page of the same query. |
+| `category_id` | string (UUID) | no |  | A category id from describe_catalog. |
+| `industry_id` | string (UUID) | no |  | An industry id from describe_catalog. |
+| `collection_id` | string (UUID) | no |  | A collection id from describe_catalog. |
+| `match` | array of strings | no | up to 10 items | Up to 10 names, domains, tickers, SEC CIKs, LEIs or Wikidata ids to match exactly. |
+| `ticker` | string | no | max 37 chars | A stock symbol, e.g. "AAPL" or "XNYS:BRK.B". |
+| `exchange` | string | no | max 4 chars | With ticker: an ISO 10383 MIC, e.g. XNAS. |
+| `limit` | integer | no | default 10, 1 to 25 | Page size for query and ticker modes. |
+| `cursor` | string | no | max 512 chars | next_cursor from the previous page of the same call. |
+
+Give one of `query`, `match` or `ticker`. In `match` mode, suggestions for a `not_found` entry are similar names, never matches. Ticker lookup gives no prices or market data.
 
 Example arguments:
 
 ```json
-{"query": "tesla", "limit": 5}
+{"match": ["Nike", "adidas.com", "$LULU", "Allbirds"]}
 ```
 
-### `resolve_brands`
+### `query_brands`
 
-**Resolve names to brands.** Match up to 10 brand names, domains, stock tickers (e.g. NKE or $NKE), SEC CIKs, LEIs or Wikidata ids to published brands in one call. Each query comes back matched (with how it matched), ambiguous (with candidates) or not_found (with up to 3 similar names as suggestions, never as matches). Use it to check a list against the catalog; use get_brand for one full profile. Link each brand to its canonical_url.
+**Query brands by fields.** Filter, sort and group published brands on profile fields: founding year, country, size, industry, colour, listings, positioning and more. `filters` are ANDed; `any_of` is an OR group. Colour works by family (`identity.colors.family` `in`) or by hex (`identity.colors.hex` `equals`, or `near` for CIEDE2000 distance within 10). `describe_catalog` lists every field and operator. Results rank the most complete profiles first, then by name; with `sort`, the sort field comes first.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `queries` | array of strings | yes | up to 10 items |  |
+| `filters` | array of objects: `field`, `operator`, `value` | no | up to 8 items | All must match (AND). |
+| `any_of` | array of objects: `field`, `operator`, `value` | no | up to 8 items | At least one must match (OR), ANDed with filters. |
+| `sort` | object: `field`, `direction` | no |  |  |
+| `group_by` | object: `field` | no |  | Bucket counts for a groupable field, e.g. company.founded_year by decade. |
+| `limit` | integer | no | default 10, 1 to 25 |  |
+| `cursor` | string | no | max 512 chars |  |
 
-Each query comes back `matched` (with `matched_on`), `ambiguous` (with candidates) or `not_found` (with up to 3 suggestions, never presented as matches).
+Only palettes from reviewed brand data are searched, never colours guessed from images.
 
 Example arguments:
 
 ```json
-{"queries": ["Nike", "Instagram", "$LULU", "tesla.com"]}
+{"filters": [{"field": "identity.colors.hex", "operator": "near", "value": "#663399"}], "limit": 5}
 ```
+
+### `identify_logo`
+
+**Identify a brand from a logo.** Which published brand a logo image belongs to. Give one PNG or JPEG as `image_base64` (up to 256 KiB, 1024 x 1024) or a catalog `logo_id`. Exact file matches come first, then visually similar approved logos, most complete profiles first, then by perceptual hash distance. Returns no match rather than a guess. Images are not stored.
+
+| Argument | Type | Required | Limits | Notes |
+|---|---|---|---|---|
+| `logo_id` | string (UUID) | no |  |  |
+| `image_base64` | string | no | max 360000 chars |  |
+| `limit` | integer | no | default 5, 1 to 10 |  |
+
+Whether you can upload an image depends on your client. Treat matches as candidates.
+
+Example arguments:
+
+```json
+{"logo_id": "<asset_id from get_brand or find_brands>"}
+```
+
+### `describe_catalog`
+
+**Describe the catalog.** What you can filter and compare on. `show: "fields"` (the default) lists every profile field `query_brands` and `compare_brands` take, with operators, value lists and how many brands have each one. `show: "industries"`, `"categories"` or `"collections"` lists taxonomy ids with brand counts, for `find_brands` filters, `query_brands` market fields and `analyze_industry`.
+
+| Argument | Type | Required | Limits | Notes |
+|---|---|---|---|---|
+| `show` | string: `fields` \| `industries` \| `categories` \| `collections` | no | default "fields" |  |
+| `block` | string: `profile` \| `identity` \| `company` \| `market` \| `ownership` \| `listings` | no |  | With show "fields": only this block's fields. |
+| `parent_id` | string (UUID) | no |  | With show "categories": only the subcategories of this category id. |
+| `limit` | integer | no | default 25, 1 to 50 | Page size for taxonomy lists. |
+| `cursor` | string | no | max 512 chars | next_cursor from the previous page of the same call. |
+
+Example arguments:
+
+```json
+{"show": "industries", "limit": 25}
+```
+
+### `check_brand_name`
+
+**Check a brand name.** What the public catalog says about a proposed brand name: the brand address (slug) it would make, whether that address is validly formed, whether a published brand already holds the address or the exact name, and up to 3 published brands with close names. It checks published brands and Brandexa's own site words only.
+
+| Argument | Type | Required | Limits | Notes |
+|---|---|---|---|---|
+| `name` | string | yes | max 200 chars | The proposed brand name, e.g. "Verdant & Co." |
+
+The full namespace (reserved and held names, drafts) is checked when a brand is saved on brandexa.com, so "available" here is necessary, not sufficient. This is not a trademark search.
+
+Example arguments:
+
+```json
+{"name": "Verdant & Co."}
+```
+
+## Profile and kit
 
 ### `get_brand`
 
-**Get brand profile.** One published brand profile by exactly one of brand_id, domain (e.g. "acme.com"), exact name (the brand's own name, else a published former, legal or trading name) or identifier (SEC CIK, LEI or Wikidata id). A match shared by several brands returns AMBIGUOUS_BRAND with candidate brand_ids instead of guessing. The full profile includes owners, parent brand, aliases, identifiers and the Brandexa collections the brand is in. detail "summary" returns the short form. Link the brand to canonical_url.
+**Get a brand profile.** One published brand profile by exactly one of `brand_id`, `domain` (for example `acme.com`), exact `name` or `identifier` (SEC CIK, LEI or Wikidata id). The profile covers description, industries, collections, owners, parent brand, aliases, identifiers, colours, logos, company facts and listings. `include` adds more: `family` (owners, sub-brands, sister brands), `logos` (every approved logo with rights), `competitors` (published competitive relationships), `positioning` (mission, values, tagline and other statements), `products`, `timeline`, `people`, `markets`, `identity` (palette with roles, typefaces, logo and imagery notes) and `sources` (the provenance of key facts). Signed-in callers can also include `seo` (monthly traffic) and `initiatives`.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
 | `brand_id` | string (UUID) | no |  |  |
 | `domain` | string | no | max 253 chars |  |
 | `name` | string | no | max 200 chars |  |
-| `identifier` | object: `scheme` (`sec_cik`, `lei`, `wikidata`) and `value` | no |  |  |
+| `identifier` | object: `scheme`, `value` | no |  |  |
 | `detail` | string: `summary` \| `full` | no | default "full" |  |
+| `include` | array of: `family`, `logos`, `competitors`, `positioning`, `products`, `timeline`, `people`, `markets`, `identity`, `sources`, `seo`, `initiatives` | no | up to 13 items | Extra parts to return. Account-only parts (such as `seo` and `initiatives`) return `status: account_required` for anonymous callers. |
+| `logo_image` | boolean | no | default false | With include "logos": attach a small PNG thumbnail of the first logo. Hosts may not display it. |
 
-Give exactly one of `brand_id`, `domain`, `name` or `identifier`.
-
-Example arguments:
-
-```json
-{"domain": "nike.com", "detail": "summary"}
-```
-
-### `get_brand_family`
-
-**Get a brand's owners and family.** Who owns a published brand and what else is in its family: owner and parent companies (with SEC CIK and LEI), the parent brand, sub-brands, sister brands under the same owner company or SEC issuer, the owner company's own brand, and the published Brandexa collections the brand is in. Answers questions like "who owns Instagram?" or "what brands does this company own?". Lists show up to 25 brands; totals give the full count. Link each brand to its canonical_url and each collection to its url.
-
-| Argument | Type | Required | Limits | Notes |
-|---|---|---|---|---|
-| `brand_id` | string (UUID) | yes |  |  |
+A match shared by several brands returns `AMBIGUOUS_BRAND` with candidate `brand_id` values. `detail: "summary"` returns the short form.
 
 Example arguments:
 
 ```json
-{"brand_id": "<brand_id from get_brand>"}
+{"domain": "nike.com", "include": ["family", "competitors", "positioning"]}
 ```
 
-### `get_competitors`
+### `get_brand_kit`
 
-**Find a brand's competitors.** Competitors of one published brand. Brands with a published competitive relationship come first (method "registry", with type and audience and offering overlap). If include_peers is true (the default) and fewer than limit were found, the rest are category peers: same most specific category, closest founding year (method "peer_set", a similarity, not a confirmed competitor). Link each brand to its canonical_url.
+**Get a brand kit.** A brand's kit from its published profile in one call: logos by variant with URL, size and rights; palette with colour roles; typefaces; tagline, tone of voice and personality; logo and imagery notes; and the sources each item cites. Give one of `brand_id`, `domain` or exact `name`. `format: "markdown"` also returns a ready-to-share kit document. Parts the profile does not publish are listed in `not_published`, never guessed. `starter: true` browses curated starter palettes instead (`query`, `tags`, `near_hex`).
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `brand_id` | string (UUID) | yes |  |  |
-| `limit` | integer | no | default 5, 1–10 |  |
-| `include_peers` | boolean | no | default true |  |
-
-Each brand has a `method`: `registry` for a published competitive relationship, `peer_set` for a category peer (a similarity, not a confirmed competitor).
-
-Example arguments:
-
-```json
-{"brand_id": "<brand_id>", "limit": 5}
-```
-
-### `list_taxonomies`
-
-**List industries, categories and collections.** Lists taxonomy ids for filtering search_brands: industries, categories (with subcategories under parent_id) or editorial collections, each with its count of published brands.
-
-| Argument | Type | Required | Limits | Notes |
-|---|---|---|---|---|
-| `type` | string: `industry` \| `category` \| `collection` | yes |  |  |
-| `parent_id` | string (UUID) | no |  | Only the children of this taxonomy id. |
-| `limit` | integer | no | default 25, 1–50 |  |
+| `brand_id` | string (UUID) | no |  |  |
+| `domain` | string | no | max 253 chars | e.g. "acme.com". |
+| `name` | string | no | max 200 chars | The brand's exact name. |
+| `format` | string: `json` \| `markdown` | no | default "json" | markdown also returns the kit as a ready-to-share document. |
+| `starter` | boolean | no | default false | Browse curated starter palettes instead of a brand's kit (with query, tags, near_hex). |
+| `query` | string | no | max 120 chars | Name or tag words, e.g. "harbour mist". |
+| `tags` | array of strings | no | up to 5 items | Use-tag words a palette must all carry, e.g. ["calm", "warm"]. |
+| `near_hex` | string | no | max 7 chars | Six hex digits; palettes ranked by colour distance. |
 | `cursor` | string | no | max 512 chars |  |
+| `limit` | integer | no | default 10, 1 to 25 | With starter: palettes per page. |
 
 Example arguments:
 
 ```json
-{"type": "industry", "limit": 25}
+{"domain": "nike.com", "format": "markdown"}
 ```
 
-### `get_brands_by_color`
+## Compare and analyze
 
-**Find brands by colour.** Published brands whose identity palette has a colour: a family name (red, orange, yellow, green, blue, purple, pink, brown, black, white, gray/grey) or a #RRGGBB hex code. Hex matches exactly by default; match "near" uses CIEDE2000 distance up to 10. Only palettes from reviewed brand data, never colours guessed from images.
+### `compare_brands`
+
+**Compare brands.** Compare brands side by side. Give `brands` (2 to 10 brand ids) for a matrix of published profile values with provenance and derived differences (colour distance, age gaps, shared industries and owners). Or give one `brand` with `set`: `competitors` (published competitive relationships, then a matrix), `peers` (same category, closest founding year; similar, not confirmed competitors) or `benchmark` (three cohorts of five peers with field coverage and recommended actions). `fields` or `block` narrow the matrix. `analysis: true` adds a competitive analysis from published data, each statement with its sources: positioning side by side, identity clash, market and product overlap, ownership and scale, and 12-month momentum. Signed in, the analysis also adds the SEO trend.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `color_name` | string | no | max 20 chars |  |
-| `hex` | string | no | max 7 chars | Six hex digits, with or without #. |
-| `match` | string: `exact` \| `near` | no |  | Hex only. Default exact. |
-| `limit` | integer | no | default 10, 1–25 |  |
-| `cursor` | string | no | max 512 chars |  |
+| `brands` | array of strings | no | up to 10 items | 2 to 10 brand ids to compare, each once. |
+| `brand` | string (UUID) | no |  | One brand id, with set. |
+| `set` | string: `competitors` \| `peers` \| `benchmark` | no |  | With brand: competitors, peers or benchmark. |
+| `fields` | array of strings | no | up to 30 items | Field paths from describe_catalog, to narrow the matrix. |
+| `block` | string: `profile` \| `identity` \| `company` \| `market` \| `ownership` \| `listings` | no |  | All comparable fields of one block. |
+| `limit` | integer | no | default 5, 1 to 9 | With set competitors or peers: how many brands to list. |
+| `seed` | integer | no |  | With set benchmark: the seed of an earlier draw, to repeat it. |
+| `analysis` | boolean | no | default false | Add a competitive analysis from published data, with sources. Not with set benchmark. Counts as 3 anonymous calls. |
 
-Give `color_name` or `hex`. `match` applies to `hex` only.
+`analysis` counts as 3 calls for anonymous callers. A benchmark returns a `seed`; pass it back to repeat the same draw. Benchmark cohorts report how many peers they found and why a cohort is short. The benchmark reports field coverage only; it does not measure visibility, sentiment, traffic or revenue.
 
 Example arguments:
 
 ```json
-{"hex": "#663399", "match": "near", "limit": 5}
+{"brand": "<brand_id>", "set": "benchmark"}
 ```
 
-### `get_brands_by_ticker`
+### `analyze_industry`
 
-**Find brands by stock ticker.** Published brands behind a stock symbol, exact match only (e.g. "AAPL", "XNYS:BRK.B", or ticker plus exchange MIC). A symbol listed on several exchanges or by several issuers is returned grouped with ambiguous=true. No prices or live market data.
+**Analyze an industry.** The landscape of one industry or category (an id from `describe_catalog`), optionally narrowed to an origin country: brand count, founding decades, size bands, origin countries, dominant colour families, archetypes and personality, ownership concentration, listed share, newest brands and leaders by profile completeness. Every figure gives its base (the brands with that field published). Aggregates of published data only, no generated text. Signed in, it adds the leaders by SEO traffic.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `ticker` | string | yes | max 37 chars |  |
-| `exchange` | string | no | max 4 chars | ISO 10383 MIC, e.g. XNAS. |
-| `limit` | integer | no | default 10, 1–25 |  |
-| `cursor` | string | no | max 512 chars |  |
+| `taxonomy_id` | string (UUID) | yes |  | An industry, category or subcategory id from describe_catalog. |
+| `country` | string | no |  | Only brands whose origin country is this ISO code, e.g. "US". |
+| `limit` | integer | no | default 5, 1 to 10 | Brands per leader list. |
 
-Exact symbol match only. An empty `listings` list with a `coverage_note` means no published brand carries the symbol.
+Counts as 3 calls for anonymous callers.
 
 Example arguments:
 
 ```json
-{"ticker": "NVDA"}
+{"taxonomy_id": "<industry id from describe_catalog>", "country": "US"}
 ```
 
-### `get_brand_logo`
+## Strategy
 
-**Get a brand's logo.** One approved logo of a published brand (from search_brands or get_brand), with its HTTPS URL, size, type and rights note. variant picks primary, wordmark or icon; when that variant is missing another is returned and marked as a fallback. With include_image (default true) a small PNG thumbnail is attached when available; hosts may or may not display it.
+### `draft_brand_strategy`
+
+**Prepare a brand strategy draft.** An evidence pack for your assistant to write a brand strategy with: the brand's published facts with sources (positioning, audience, products, markets, timeline, identity, competitors), each chosen framework's steps, inputs, required outputs and guardrail, which inputs the evidence fills and which the user must supply, an output outline, and instructions to label sourced facts and the assistant's own inference. Brandexa writes no strategy text. `framework` takes one id or key from `available_frameworks` (default: golden circle, positioning statement and brand key).
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `brand_id` | string (UUID) | yes |  |  |
-| `variant` | string: `primary` \| `wordmark` \| `icon` | no |  |  |
-| `include_image` | boolean | no | default true |  |
+| `brand` | string | yes | max 200 chars | A brand_id, a domain (e.g. "acme.com") or the brand's exact name. |
+| `framework` | string | no | max 80 chars | One framework id or key, e.g. "BF-14" or "brand-positioning-statement". Default: three core frameworks. |
+| `competitors` | array of strings | no | up to 3 items | Up to 3 competitors to include evidence for (brand_id, domain or exact name). |
+| `goal` | string | no | max 500 chars | What the strategy is for, in the user's words. Echoed back; not stored. |
 
-When the requested variant is missing, another variant is returned with `fallback: true`. Some clients don't display the attached thumbnail; the `url` always works. The `rights` field describes permitted use.
+Counts as 3 calls for anonymous callers. `goal` is echoed back and not stored.
 
 Example arguments:
 
 ```json
-{"brand_id": "<brand_id>", "variant": "primary", "include_image": false}
+{"brand": "nike.com", "framework": "brand-positioning-statement"}
 ```
 
-### `get_brands_by_logo`
+## Watch and score
 
-**Identify a brand from a logo.** Which published brand a logo belongs to: give a logo_id from this catalog, or one PNG/JPEG as base64 (up to 256 KiB, 1024 x 1024). Exact file matches come first, then visually similar approved logos by perceptual hash distance. Returns no match rather than a guess. Images are not stored.
+### `get_brand_scorecard`
+
+**Score a brand profile.** One brand's scorecard: profile completeness (enrichment level and which profile parts are published) against peers in its category, its maturity band and the whole catalog; claim status; what changed recently; and its newest timeline events. Signed in, it adds the 12-month SEO trend and active strategic initiatives; anonymous callers get `account_required` in those parts.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `logo_id` | string (UUID) | no |  |  |
-| `image_base64` | string | no | max 360000 chars |  |
-| `limit` | integer | no | default 5, 1–10 |  |
+| `brand` | string | yes | max 200 chars | A brand_id, a domain (e.g. "acme.com") or the brand's exact name. |
 
-Give `logo_id` or `image_base64`. Whether you can upload an image depends on your client. Images are not stored.
+Counts as 3 calls for anonymous callers.
 
 Example arguments:
 
 ```json
-{"logo_id": "<asset_id from get_brand_logo>"}
+{"brand": "nike.com"}
 ```
 
-### `get_brand_benchmark`
+### `watch_brands`
 
-**Benchmark a brand against peers.** Compares one published brand with three peer cohorts of up to five brands each: same category (most specific level), same maturity band (age since founding, and company size when published), and random. Returns the profiles, observations on which public catalog fields the brand and its peers have, and recommended actions: each gap mapped to a Brandexa Recommendation Engine practice, with a link to claim and complete the profile. Give the returned seed to repeat the same draw. It reports coverage only; it does not measure visibility, sentiment, traffic or revenue. Link each brand to its canonical_url.
+**Watch brands for changes.** What changed in up to 25 brands' published profiles since a date (`since`) or since an earlier call (`cursor`): changed, unchanged or removed, which kinds of fact were re-verified, and timeline events, product launches and discontinuations, and leadership joining or leaving dated in the window. The catalog keeps no history of values, so it says that a profile changed, not which values. Pass `next_cursor` on your next call to continue.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
-| `brand_id` | string (UUID) | yes |  |  |
-| `seed` | integer | no |  |  |
+| `brands` | array of strings | yes | up to 25 items | Up to 25 brands: brand_ids, domains or exact names. |
+| `since` | string | no | max 40 chars | Start of the window: an ISO date or time in the past, e.g. "2026-12-01". |
+| `cursor` | string | no | max 512 chars | next_cursor of an earlier watch_brands call, in place of since. |
 
-Each cohort reports `requested`, `actual` and `eligible` counts and its basis, plus `warnings` when a cohort is short. `status: partial` means at least one cohort is incomplete. The result reports field coverage only; it does not measure visibility, sentiment, traffic or revenue.
+Counts as 3 calls for anonymous callers. Pull only: it stores no watch and sends no alerts.
 
 Example arguments:
 
 ```json
-{"brand_id": "<brand_id>"}
+{"brands": ["nike.com", "adidas.com"], "since": "2026-12-01"}
 ```
 
 ### `list_changes`
 
-**List catalog changes.** Brands published, updated or removed since a catalog version, oldest first, to keep a local copy current. Start with since_version 0 (or the current_version of a previous call), then pass next_since_version and next_after_brand_id until has_more is false. Removed brands carry no data: delete them from your copy. Usage limits apply as for any other tool. Link each brand to its canonical_url.
+**List catalog changes.** Brands published, updated or removed since a catalog version, oldest first, to keep a local copy current. Start with `since_version` 0 (or the `current_version` of a previous call), then pass `next_since_version` and `next_after_brand_id` until `has_more` is false. Removed brands carry no data: delete them from your copy.
 
 | Argument | Type | Required | Limits | Notes |
 |---|---|---|---|---|
 | `since_version` | integer | no | default 0 |  |
 | `after_brand_id` | string (UUID) | no |  | With since_version: resume after this brand within that version (next_after_brand_id of the last page). |
-| `limit` | integer | no | default 50, 1–100 |  |
+| `limit` | integer | no | default 50, 1 to 100 |  |
+
+Usage limits apply as for any other tool. There is no bulk export.
 
 Example arguments:
 
 ```json
 {"since_version": 0, "limit": 50}
 ```
-
 
 ## Prompts and resources
 
@@ -257,6 +311,6 @@ Example arguments:
 | `brand_brief` | Prompt | `brand` | A short brief on one brand: what it is, who owns it, its collections, competitors and identity |
 | `benchmark_brand` | Prompt | `brand` | Compare a brand's catalog profile with its peers and list the gaps worth fixing first |
 | `brand_family` | Prompt | `brand` | Map a brand's owners, parent brand, sub-brands and sister brands |
-| `check_brand_list` | Prompt | `names` | Match a list of names, domains or identifiers and flag the ones that need a person to check |
-| `brandexa://brand/{slug}` | Resource template | `slug` | A published brand's full profile as JSON. Counts as one `get_brand` call |
-| `ui://brandexa/brand-card.html` | MCP Apps resource | — | Shows a `get_brand` or `get_brand_benchmark` result as a card in clients that support MCP Apps |
+| `check_brand_list` | Prompt | `names` | Match up to 10 names, domains or identifiers to catalog brands and flag the ones that need a person to check |
+| `brandexa://brand/{slug}` | Resource template | `slug` | A published brand's full profile as JSON, by its slug (the last part of its www.brandexa.com address). Counts as one `get_brand` call |
+| `ui://brandexa/brand-card.html` | MCP Apps resource | none | Shows a `get_brand` result or a `compare_brands` benchmark as a card in clients that support MCP Apps |

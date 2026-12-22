@@ -11,7 +11,9 @@ Connect an AI assistant to Brandexa's public MCP server and make your first bran
 
 `https://mcp.brandexa.com/mcp` is a machine endpoint. Opening it in a browser won't show a page; the setup page is [mcp.brandexa.com](https://mcp.brandexa.com/).
 
-Your assistant may need an eligible plan, permission to add custom connections, or your confirmation before it calls a tool. Brandexa itself asks for no sign-in.
+Your assistant may need an eligible plan, permission to add custom connections, or your confirmation before it calls a tool. Brandexa itself asks for no sign-in at this address.
+
+The steps below use the address that needs no account. There is also a signed-in address with higher limits; see [the signed-in address](#the-signed-in-address).
 
 ## Claude (web and desktop)
 
@@ -91,7 +93,7 @@ Add the entry from [examples/cursor/mcp.json](../examples/cursor/mcp.json) to Cu
 
 ## Other clients
 
-Choose a remote Streamable HTTP MCP connection, name it Brandexa, paste the server URL and choose no authentication. Your client's tool discovery should list twelve tools.
+Choose a remote Streamable HTTP MCP connection, name it Brandexa, paste the server URL and choose no authentication. Your client's tool discovery should list thirteen tools.
 
 ## Your first lookup
 
@@ -99,8 +101,12 @@ Choose a remote Streamable HTTP MCP connection, name it Brandexa, paste the serv
 
 You should see your assistant call `get_brand` and return a profile with a link to `https://www.brandexa.com/nike`. More prompts are in [examples/prompts.md](../examples/prompts.md).
 
+## The signed-in address
+
+`https://mcp.brandexa.com/account/mcp` answers with the same thirteen tools. It takes a free Brandexa account, through your client's MCP sign-in (OAuth), or a Brandexa API key sent as a Bearer token. Signed in, you get ten times the daily limits and twice the per-minute rates, counted for you or your workspace, every call counts once, and some tools add monthly SEO traffic and strategic initiatives where a brand has them. Your client needs to support MCP sign-in or let you send an Authorization header. See [usage limits](usage-limits.md).
+
 If something doesn't work, see [troubleshooting](troubleshooting.md).
 
 ## Disconnecting
 
-Remove or disable Brandexa in your client's connectors, plugins or MCP settings. The public server creates no Brandexa account, so there is nothing else to revoke.
+Remove or disable Brandexa in your client's connectors, plugins or MCP settings. The `/mcp` address creates no Brandexa account, so there is nothing else to revoke. If you connected with an API key, manage the key in your workspace settings.

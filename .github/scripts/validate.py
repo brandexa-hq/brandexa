@@ -71,7 +71,10 @@ try:
     if s.get("remotes") != [{"type": "streamable-http", "url": ENDPOINT}]:
         fail("server.json: remotes must be the single streamable-http endpoint")
     if not re.fullmatch(r"\d+\.\d+\.\d+", str(s.get("version", ""))): fail("server.json: version must be x.y.z")
-    if "repository" in s: fail("server.json: this docs repo must not be listed as server source")
+    # The GitHub MCP Registry reads the repository from server.json. It points at this
+    # public docs repository; the server source is not published.
+    if s.get("repository") != {"url": "https://github.com/brandexa-hq/brandexa", "source": "github"}:
+        fail("server.json: repository must be {url: https://github.com/brandexa-hq/brandexa, source: github}")
 except FileNotFoundError:
     pass  # server.json is optional
 

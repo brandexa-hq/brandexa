@@ -4,7 +4,15 @@ Changes to this documentation repository. This repository's versions are separat
 
 ## Unreleased
 
-Nothing yet.
+Docs for MCP server **2.0.1** (registry record `com.brandexa/mcp` 2.0.1), checked against the live server on 21 December 2026.
+
+### Changed
+
+- The tool reference, README, quickstart, usage limits, example prompts and troubleshooting describe the 2.0 tool set: `find_brands`, `get_brand`, `query_brands`, `compare_brands`, `identify_logo`, `describe_catalog`, `check_brand_name`, `list_changes`, `get_brand_kit`, `analyze_industry`, `draft_brand_strategy`, `get_brand_scorecard` and `watch_brands`. These replace the twelve 1.x tools. The 1.x tool names still answer for now, so older setups keep working.
+- README and quickstart describe the two addresses: `https://mcp.brandexa.com/mcp` with no account, and `https://mcp.brandexa.com/account/mcp` for a free Brandexa account or API key, with higher limits.
+- Usage limits list both tiers, the per-minute limits, and the tools that count as 3 calls without an account.
+- The dated 14 December Copilot result now says it was run against server 1.5.4. Compatibility notes which tests ran on 1.5.x and adds a 21 December protocol check against 2.0.1.
+- `server.json` synced with the registry manifest for 2.0.1 and now has a `repository` entry pointing at this repository, which the GitHub MCP Registry reads. The offline validation now requires that entry.
 
 ## docs-v1.0.0 (14 December 2026)
 

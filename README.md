@@ -35,7 +35,7 @@ Brandexa is a hosted remote MCP server. You don't install anything, and the serv
 | Authentication | None |
 | Access | Read-only, published brand profiles |
 | Registry name | `com.brandexa/mcp` |
-| Server version | 2.0.1 |
+| Server version | 2.0.2 |
 
 ### Two ways in
 
